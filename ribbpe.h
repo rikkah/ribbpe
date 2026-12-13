@@ -1,11 +1,55 @@
-#ifndef BBPE_H
-#define BBPE_H
+/*
+ * ribbpe
+ *
+ * A simple BBPE (Byte-level Byte Pair Encoding) tokenizer library in C
+ * with a clear and understandable API. This is a single-header library.
+ *
+ * Features:
+ *   - Single-header, easy to integrate
+ *   - Byte-level BPE: vocabulary starts from the 256 single bytes
+ *   - Iteratively merges the most frequent adjacent byte pair
+ *   - Configurable vocabulary size (VACABULARY_SIZE)
+ *   - Built on top of rihash (hash table) and riqsort (sorting)
+ *
+ * License:
+ * MIT License
+ *
+ * Disclaimer:
+ *
+ * This library is a beginner's attempt at a tokenizer / NLP data structure
+ * in C. The author cannot guarantee the absence of bugs or defects.
+ * The software is provided "as is", without warranty of any kind, express or
+ * implied. Use at your own risk. Feedback and discussion are welcome.
+ *
+ * Usage:
+ *
+ * #define RIBBPE_IMPLEMENTATION
+ * #include "ribbpe.h"
+ *
+ * int main(void) {
+ *     // Tokenize the file at the given path with BBPE.
+ *     bbpe("corpus.txt");
+ *     return 0;
+ * }
+ *
+ * Notes:
+ *   - The vocabulary is initialized with the 256 single-byte tokens
+ *     (plus an empty token at index 0), then grown by repeatedly merging
+ *     the most frequent adjacent token pair until VACABULARY_SIZE is
+ *     reached or no pair occurs more than twice.
+ *   - `token_list` owns its string data; call `token_list_free` to release.
+ *   - A `jump_table` over the input text tracks token boundaries and is
+ *     updated in place during merging.
+ */
+
+#ifndef RIBBPE_H
+#define RIBBPE_H
 
 #include <stddef.h>
-#define HASH_TABLE_IMPLEMENTATION
-#include "../inc/rihash.h"
+#define RIHASH_IMPLEMENTATION
+#include "./include/rihash.h"
 #define RIQSORT_IMPLEMENTATION
-#include "../inc/riqsort.h"
+#include "./include/riqsort.h"
 
 typedef struct {
    char **data;
@@ -22,7 +66,7 @@ int token_list_free(token_list *list);
 int bbpe(const char *path);
 #endif
 
-#ifdef BBPE_IMPLEMENTATION
+#ifdef RIBBPE_IMPLEMENTATION
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
