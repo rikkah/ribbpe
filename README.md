@@ -78,7 +78,3 @@ If you add tests, run them under AddressSanitizer and UndefinedBehaviorSanitizer
 ## License
 
 MIT.
-
----
-
-Note: I mirrored the template's structure and tone, but kept the API and limitation entries tied to what the source code actually exposes. Two things worth flagging: the header guard is `RIBBPE_H` but the example in the source uses `HASH_TABLE_IMPLEMENTATION` in one place and `RIHASH_IMPLEMENTATION` in another, so you may want to reconcile those before publishing. Also `token_list_free` currently frees `list->data[i]` but not `list->data` or `list->len` themselves, which contradicts the "release all memory" wording — either fix the implementation or soften the claim.
