@@ -8,7 +8,7 @@
  *   - Single-header, easy to integrate
  *   - Byte-level BPE: vocabulary starts from the 256 single bytes
  *   - Iteratively merges the most frequent adjacent byte pair
- *   - Configurable vocabulary size (VACABULARY_SIZE)
+ *   - Configurable vocabulary size (VOCABULARY_SIZE)
  *   - Built on top of rihash (hash table) and riqsort (sorting)
  *
  * License:
@@ -35,7 +35,7 @@
  * Notes:
  *   - The vocabulary is initialized with the 256 single-byte tokens
  *     (plus an empty token at index 0), then grown by repeatedly merging
- *     the most frequent adjacent token pair until VACABULARY_SIZE is
+ *     the most frequent adjacent token pair until VOCABULARY_SIZE is
  *     reached or no pair occurs more than twice.
  *   - `token_list` owns its string data; call `token_list_free` to release.
  *   - A `jump_table` over the input text tracks token boundaries and is
@@ -57,9 +57,9 @@ typedef struct {
    size_t size;
 } token_list;
 
-#define VACABULARY_SIZE 1000
+#define VOCABULARY_SIZE 1000
 
-int vacabulary_init(token_list *list);
+int vocabulary_init(token_list *list);
 int token_list_init(token_list *list);
 int tokenize(char *text, size_t len, int *jump_table, hash_table *freq_table, token_list *list);
 int token_list_free(token_list *list);
@@ -98,7 +98,7 @@ int bbpe(const char *path) {
 
     token_list list;
     token_list_init(&list);
-    vacabulary_init(&list);
+    vocabulary_init(&list);
 
     int *jump_table = calloc(len, sizeof(int));
     for (size_t i = 0; i < len; i++) {
@@ -122,7 +122,7 @@ int bbpe(const char *path) {
 
 // 我们不应该猜测调用者没有初始化过，如果我们在第一行对传进来的结构体做初始化，可能double init。
 int tokenize(char *text, size_t len, int *jump_table, hash_table *freq_table, token_list *list) {
-    for (size_t i = 0; i + 256 < VACABULARY_SIZE; i++) {
+    for (size_t i = 0; i + 256 < VOCABULARY_SIZE; i++) {
         hash_table_clear(freq_table);
         // 统计频率。
         for (size_t j = 0; ; ) {
@@ -183,14 +183,14 @@ int tokenize(char *text, size_t len, int *jump_table, hash_table *freq_table, to
 }
 
 int token_list_init(token_list *list) {
-    list->data = calloc(VACABULARY_SIZE, sizeof(char *));
-    list->len = calloc(VACABULARY_SIZE, sizeof(size_t));
+    list->data = calloc(VOCABULARY_SIZE, sizeof(char *));
+    list->len = calloc(VOCABULARY_SIZE, sizeof(size_t));
     list->size = 256;
     return 0;
 }
 
 // Here we use BBPE algrithm to initialize.
-int vacabulary_init(token_list *list) {
+int vocabulary_init(token_list *list) {
     list->data[0] = calloc(1, sizeof(char *));
     *list->data[0] = 0;
     for (unsigned char i = 1; i; i++) {
